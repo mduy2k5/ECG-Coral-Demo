@@ -1,0 +1,14 @@
+[server]
+headless = true
+maxUploadSize = 600
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#087F8C"
+backgroundColor = "#F4F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#142D42"
+font = "sans serif"

@@ -1,0 +1,120 @@
+ :root {
+  --ecg-primary:#1e40af;--ecg-ink:#172b4d;--ecg-muted:#52647d;
+  --ecg-border:#dce3ee;--ecg-soft:#eef3fd;
+}
+html,body,[data-testid="stApp"] {font-family:"Segoe UI",Inter,sans-serif;color:var(--ecg-ink);}
+[data-testid="stAppViewContainer"] {background:#f6f8fc;}
+.block-container {max-width:1600px;padding:12px 28px 20px;}
+[data-testid="stHeader"] {height:0;background:transparent;}
+[data-testid="stToolbar"] {display:none;}
+[data-testid="stVerticalBlock"] {gap:.8rem;}
+.demo-header {height:38px;display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:19px;font-weight:700;letter-spacing:-.35px;}
+.demo-logo {width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;background:#1e40af;color:white;border-radius:8px;font-size:27px;}
+.demo-header small {margin-left:8px;color:var(--ecg-muted);font-size:13px;font-weight:400;letter-spacing:0;}
+[data-testid="stWidgetLabel"] p {font-size:14px;font-weight:500;color:var(--ecg-muted);}
+[data-testid="stCaptionContainer"] p {font-size:13px;color:var(--ecg-muted);line-height:1.5;}
+[data-testid="stBaseButton-primary"] {background:var(--ecg-primary);border-color:var(--ecg-primary);border-radius:8px;min-height:40px;color:white;font-weight:600;}
+[data-testid="stBaseButton-primary"]:hover {background:#1e3a8a;border-color:#1e3a8a;color:white;}
+[data-testid="stBaseButton-primary"]:disabled {background:#e5eaf3;border-color:var(--ecg-border);color:#68788f;}
+[data-testid="stBaseButton-secondary"],[data-testid="stPopoverButton"] {border:1px solid #c8d3e4;border-radius:8px;min-height:38px;color:var(--ecg-ink);background:#fff;}
+[data-testid="stBaseButton-secondary"]:hover,[data-testid="stPopoverButton"]:hover {border-color:#91a7cc;background:#f4f7fd;}
+button:focus-visible,input:focus-visible {outline:2px solid #1e40af;outline-offset:2px;}
+[data-testid="stExpander"] {border-color:var(--ecg-border);border-radius:9px;background:#fff;}
+[data-testid="stExpander"] summary p {font-size:14px;}
+.st-key-upload_panel {background:white;border-radius:12px;}
+.active-file {display:flex;align-items:center;gap:9px;min-width:0;font-size:14px;line-height:1.5;}
+.active-file span {color:var(--ecg-muted);flex-shrink:0;}
+.active-file strong {font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.st-key-upload_panel [data-testid="stVerticalBlock"] {gap:.5rem;}
+.st-key-upload_panel [data-testid="stFileUploaderDropzone"] {padding:6px 10px;min-height:48px;gap:8px;flex-direction:row;align-items:center;}
+.st-key-upload_panel [data-testid="stFileUploaderDropzoneInstructions"] {font-size:12px;}
+.st-key-upload_panel [data-testid="stFileUploaderDropzoneInstructions"] span {font-size:12px;}
+.st-key-upload_panel [data-testid="stFileUploaderDropzone"] > div:has([data-testid="stFileChips"]) {width:100%;min-width:0;}
+.st-key-upload_panel [data-testid="stFileChips"] {display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;}
+.st-key-upload_panel [data-testid="stFileChips"] > div {flex:1;min-width:0;flex-direction:row;flex-wrap:nowrap;gap:6px;overflow-x:auto;}
+.st-key-upload_panel [data-testid="stFileChips"] > div > div {flex:1 0 112px;min-width:0;}
+.st-key-upload_panel [data-testid="stFileChip"] {width:100%;box-sizing:border-box;min-height:32px;height:32px;padding:0 4px;gap:4px;}
+.st-key-upload_panel [data-testid="stFileChip"] > div:first-child {display:none;}
+.st-key-upload_panel [data-testid="stFileChip"] > div:nth-child(2) {flex:1;min-width:0;}
+.st-key-upload_panel [data-testid="stFileChipName"] + div {display:none;}
+.st-key-upload_panel [data-testid="stFileChipDeleteBtn"] button {height:28px;min-height:28px;width:28px;padding:4px;}
+.st-key-upload_panel [data-testid="stFileChips"] > button {flex-shrink:0;min-height:32px;height:32px;width:32px;}
+.st-key-upload_controls [data-testid="stHorizontalBlock"] {gap:14px;}
+[data-testid="stFileUploader"] section {border:1px dashed #a9b9d5;border-radius:9px;background:#fafcff;}
+.patient-title {display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.patient-title strong {font-size:20px;font-weight:650;}
+.patient-title span {font-size:14px;color:var(--ecg-muted);}
+.st-key-ecg_canvas {background:#fff;border-radius:12px;}
+.st-key-ecg_canvas [data-testid="stPlotlyChart"] {overflow:hidden;}
+.beat-legend {display:flex;gap:18px;align-items:center;min-height:36px;font-size:14px;font-weight:600;}
+.beat-legend span {display:inline-flex;align-items:center;gap:6px;}
+.beat-legend i {width:8px;height:8px;border-radius:50%;}
+.st-key-chart_toolbar [data-testid="stHorizontalBlock"] {flex-wrap:nowrap;gap:12px;}
+.st-key-chart_toolbar [data-testid="stColumn"] {min-width:0 !important;}
+.st-key-chart_toolbar [data-testid="stColumn"]:last-child {max-width:160px;}
+.st-key-timeline_controls [data-testid="stHorizontalBlock"] {flex-wrap:nowrap;gap:18px;}
+.st-key-timeline_controls [data-testid="stColumn"]:first-child {min-width:90px !important;flex:0 0 100px !important;}
+.st-key-timeline_controls [data-testid="stColumn"]:last-child {min-width:0 !important;flex:1 1 0 !important;}
+.demo-empty {padding:80px 20px;text-align:center;color:var(--ecg-muted);border:1px dashed var(--ecg-border);border-radius:12px;font-size:17px;line-height:1.8;}
+.demo-empty small {font-size:14px;}
+[data-testid="stDialog"] {
+  align-items:center !important;justify-content:center;padding:16px;
+  box-sizing:border-box;overflow:hidden;
+}
+[data-testid="stDialog"] > div:has(> [role="dialog"]) {
+  margin:0 !important;max-height:calc(100dvh - 32px);border-radius:14px;
+  animation:ecg-dialog-rise 280ms cubic-bezier(.16,1,.3,1) both;
+}
+[data-testid="stDialog"] [role="dialog"] {
+  background:#fff;border-radius:14px;max-height:calc(100dvh - 32px);overflow:hidden;
+}
+[data-testid="stDialog"] [role="dialog"] > div:last-child {
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+}
+@keyframes ecg-dialog-rise {
+  from {opacity:0;transform:translateY(24px);}
+  to {opacity:1;transform:translateY(0);}
+}
+@media(max-width:640px) {
+ .block-container {padding:10px 12px 16px;}
+ .demo-header {font-size:18px;height:32px;}
+ .demo-header small {font-size:12px;margin-left:auto;}
+ .st-key-patient_toolbar [data-testid="stHorizontalBlock"] {flex-wrap:wrap;gap:8px;}
+ .st-key-patient_toolbar [data-testid="stColumn"]:first-child {min-width:100% !important;flex:1 1 100% !important;}
+ .st-key-patient_toolbar [data-testid="stColumn"]:not(:first-child) {min-width:0 !important;flex:1 1 40% !important;}
+ .beat-legend {gap:12px;}
+ .st-key-upload_controls [data-testid="stHorizontalBlock"] {flex-wrap:wrap;gap:8px;}
+ .st-key-upload_controls [data-testid="stColumn"]:first-child {min-width:100% !important;flex:1 1 100% !important;}
+ .st-key-upload_controls [data-testid="stColumn"]:not(:first-child) {min-width:0 !important;flex:1 1 40% !important;}
+ [data-testid="stSelectbox"] input[role="combobox"] {font-size:16px;}
+}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none !important;transition:none !important;}}
+/* Keep the focus ring around the complete combobox, never its inner input. */
+[data-testid="stSelectbox"] [role="group"] {
+  background:#fff;border:1px solid #c8d3e4;border-radius:9px;
+  transition:border-color 140ms ease,box-shadow 140ms ease;
+}
+[data-testid="stSelectbox"] [role="group"]:hover {border-color:#91a7cc;}
+[data-testid="stSelectbox"] [role="group"]:focus-within {
+  border-color:var(--ecg-primary);box-shadow:0 0 0 3px #1e40af18;
+}
+[data-testid="stSelectbox"] input[role="combobox"],
+[data-testid="stSelectbox"] button {
+  outline:none !important;box-shadow:none !important;border:0 !important;background:transparent;
+}
+[data-testid="stSelectbox"] input[role="combobox"] {font-size:14px;color:var(--ecg-ink);}
+[data-testid="stSelectboxVirtualDropdown"] {
+  background:#fff;border:1px solid var(--ecg-border);border-radius:10px;
+  box-shadow:0 8px 24px #172b4d18;padding:4px;
+  animation:none !important;transition:none !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="listbox"] {background:#fff;outline:none;scrollbar-width:thin;scrollbar-color:#c8d3e4 transparent;}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {
+  color:var(--ecg-ink);font-size:14px;border-radius:6px;background:transparent;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] [data-item-hl] {padding:7px 10px;border-radius:6px;line-height:1.5;}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover [data-item-hl] {background:#f0f4fc;}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] [data-item-hl] {
+  background:#e8effd;color:var(--ecg-primary);font-weight:600;
+}
