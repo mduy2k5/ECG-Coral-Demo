@@ -61,3 +61,19 @@ Các file bệnh nhân được đọc trên máy chạy web. Kết quả và wa
 
 Mô hình tốt nhất của lượt train được giữ trong RAM để dự đoán; không lưu file
 checkpoint và không có nút tải trọng số. Các file tải xuống là báo cáo JSON/CSV.
+
+## Sửa UI và đưa lên web
+
+Đây là nguồn duy nhất của UI. Sửa các file giao diện/CSS ở đây rồi push public.
+Backend private tải UI từ commit được chỉ định trong `frontend.lock.json`, xác
+minh checksum và cache trên host; không còn duy trì bản sao giao diện.
+
+Sau khi push UI, tại repo Backend chạy:
+
+```powershell
+python deploy/pin_frontend.py FULL_PUBLIC_COMMIT_SHA
+```
+
+Commit/push lock mới và reboot app Streamlit để triển khai. UI không tự động
+chạy mọi thay đổi trên `main`; có thể pin lại commit cũ để quay về phiên bản cũ.
+Nếu UI cần thêm dependency Python, cập nhật requirements của host trong Backend.
