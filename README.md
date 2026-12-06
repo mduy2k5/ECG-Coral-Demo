@@ -12,8 +12,11 @@ N/S/V/F/Q cho một bệnh nhân mỗi lượt.
 4. Kéo ngang trên ECG hoặc dùng thanh trượt để xem các nhịp có màu theo dự đoán.
    **Xem chi tiết** mở số liệu, bảng nhịp và các file tải xuống.
 
-Mặc định demo: 3 epoch, batch 32, tối đa 8 lô/epoch, learning rate 1e-5,
-ưu tiên GPU CUDA khi có. Thời gian phụ thuộc phần cứng và dữ liệu.
+Mỗi lượt khởi tạo mô hình mới, học nguồn có nhãn rồi căn chỉnh CORAL với ECG
+đích không nhãn. Không dùng checkpoint LOPO làm trọng số đầu vào.
+Mặc định khởi điểm: 30 epoch, batch 32, tối đa 64 lô/epoch, lr 1e-4,
+5 epoch học nguồn trước CORAL và 10 epoch tăng dần CORAL đến 0.05.
+Cần tự test thời gian và chất lượng; đây chưa phải cấu hình đã xác nhận hội tụ.
 
 ## Public UI và private core
 
@@ -23,7 +26,7 @@ private `mduy2k5/ECG-Coral-Demo-Backend`. Core chạy trên cùng máy chủ dư
 gói Python; chưa cần một dịch vụ API riêng.
 
 Checkpoint, cache nguồn, ECG và kết quả từng lượt không được đưa lên repo public.
-Chúng cũng không nằm trong lịch sử Git của backend; cần cấp riêng cho máy chạy.
+Backend private đóng gói cache nguồn; cần cài core và cung cấp đường dẫn nguồn cho máy chạy.
 Repo public không đủ để train nếu chưa cài core và cấp tài nguyên private.
 
 ## Chạy cho người có quyền backend
@@ -34,12 +37,12 @@ Dùng Python 3.12 và môi trường ảo. Clone hai repo cạnh nhau rồi cài
 python -m venv .venv
 ./.venv/Scripts/python.exe -m pip install -r requirements.txt
 ./.venv/Scripts/python.exe -m pip install -e "../ECG-Coral-Demo-Backend[train]"
-$env:ECG_P2_ARCHIVE = "<duong-dan-tuyet-doi>/results.zip"
+$env:ECG_SOURCE_ARCHIVE = "<duong-dan-tuyet-doi>/ECG-Coral-Demo-Backend/deploy/p2/index.json"
 $env:ECG_RUNS_DIR = "<thu-muc-rieng>/ecg-runs"
 ./.venv/Scripts/python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Có thể cài core bằng Git URL ở bản phát hành `v0.1.0` với tài khoản được cấp quyền.
+Luồng v2 cần core từ checkout đã cập nhật; tag `v0.1.0` còn là giao thức fine-tune cũ.
 Không ghi token GitHub vào requirements, source hoặc URL được commit. Khi host,
 cấp quyền đọc backend bằng cơ chế secret của nền tảng và cài core trong môi trường
 máy chủ. Repo này không tự tải code private bằng token tại runtime.
@@ -49,9 +52,12 @@ Nếu chưa cài core, web hiện thông báo dịch vụ xử lý chưa sẵn s
 
 ## Phạm vi demo
 
-Dữ liệu đích không dùng nhãn tham chiếu để train hoặc chọn checkpoint. Điểm kiểm
+Dữ liệu đích không dùng nhãn tham chiếu để train hoặc chọn mô hình. Điểm kiểm
 định nguồn và xác suất softmax không phải độ chính xác đã xác nhận của bệnh nhân mới.
 Đây là demo nghiên cứu, không phải công cụ chẩn đoán lâm sàng.
 
 Các file bệnh nhân được đọc trên máy chạy web. Kết quả và waveform được giữ tại
 `ECG_RUNS_DIR`; cần quản lý quyền truy cập và dọn dữ liệu tại môi trường host.
+
+Mô hình tốt nhất của lượt train được giữ trong RAM để dự đoán; không lưu file
+checkpoint và không có nút tải trọng số. Các file tải xuống là báo cáo JSON/CSV.

@@ -4,9 +4,11 @@ import time
 from pipeline import LIMB_LEADS, detect_record, peak_table
 
 DEMO_SECONDS = (30, 60)
-TRAIN_CONFIG = {"epochs": 3, "batch_size": 32, "device": "auto", "lr": .00001,
-                "coral_weight": .05, "steps_per_epoch": 8, "source_per_patient": 64,
-                "validation_per_patient": 32, "seed": 2026}
+TRAIN_CONFIG = {"epochs": 30, "batch_size": 32, "device": "auto", "lr": .0001,
+                "coral_weight": .05, "steps_per_epoch": 64, "source_per_patient": 64,
+                "validation_per_patient": 32, "seed": 2026, "split_seed": 42,
+                "coral_warmup_epochs": 5, "coral_ramp_epochs": 10, "ema_alpha": .9,
+                "scheduler_step": 5, "scheduler_gamma": .9}
 
 
 def prepare_patient(record, progress=None):
@@ -20,14 +22,3 @@ def prepare_patient(record, progress=None):
     peaks = detect_record(record, leads, votes, progress=progress)
     return {"peaks": peaks, "leads": leads, "votes": votes,
             "elapsed": time.perf_counter() - started, "table": peak_table(peaks, record.fs)}
-
-
-def checkpoint_for_patient(catalog, name):
-    eligible = []
-    for label, item in catalog["checkpoints"].items():
-        split = item["metadata"]["split"]
-        if name.lower() not in {r.lower() for r in split["train_records"] + split["val_records"]}:
-            eligible.append(label)
-    if not eligible:
-        raise ValueError("Không có checkpoint giữ riêng bệnh nhân này khỏi dữ liệu nguồn.")
-    return next((label for label in eligible if catalog["checkpoints"][label]["metadata"]["split"].get("test_record", "").lower() == name.lower()), eligible[0])

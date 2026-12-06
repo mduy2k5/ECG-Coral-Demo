@@ -9,19 +9,14 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from training_jobs import (archive_catalog, start_job, read_status, run_dir, cancel_job, TERMINAL,
+from training_jobs import (source_catalog, start_job, read_status, run_dir, cancel_job, TERMINAL,
                            save_waveform, signal_fingerprint)
 from prediction_chart import CLASS_COLORS, beat_regions, prediction_figure
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
 def catalog_cached(path: str, modified_ns: int) -> dict:
-    return archive_catalog(path)
-
-
-@st.cache_data(show_spinner=False, max_entries=2, ttl=600)
-def artifact_bytes(path: str, modified_ns: int) -> bytes:
-    return Path(path).read_bytes()
+    return source_catalog(path)
 
 
 @st.cache_data(show_spinner=False, max_entries=3)
@@ -170,22 +165,22 @@ def render_training_button(record, detection, disabled=False, width="stretch"):
 @st.dialog("Cấu hình huấn luyện", width="large", position="center")
 def show_training_config(record, detection):
     import os
-    from demo_flow import TRAIN_CONFIG, checkpoint_for_patient
+    from demo_flow import TRAIN_CONFIG
     st.caption(f"{record.name} · {record.duration:g} giây ECG · {len(detection['peaks'])} đỉnh R")
-    st.markdown("**Mặc định cho demo nhanh**")
-    st.caption("Giữ learning rate nhỏ, khóa thống kê BatchNorm và chọn checkpoint trên kiểm định nguồn. Có thể chỉnh cấu hình trước khi chạy.")
+    st.markdown("**Huấn luyện mới theo bệnh nhân đích**")
+    st.caption("Khởi tạo ngẫu nhiên cho mỗi lượt. Học từ nguồn có nhãn, sau đó căn chỉnh CORAL với ECG đích không nhãn. Giữ mô hình tốt nhất trong RAM theo kiểm định nguồn để dự đoán; không lưu checkpoint.")
     a, b, c = st.columns(3)
-    epochs = a.number_input("Số epoch", 1, 10, TRAIN_CONFIG["epochs"], key="config_epochs",
-                            help="Số vòng huấn luyện. Mặc định 3 vòng để tăng dần trọng số CORAL.")
+    epochs = a.number_input("Số epoch", 1, 1000, TRAIN_CONFIG["epochs"], key="config_epochs",
+                            help="Số vòng huấn luyện từ đầu. Phải lớn hơn số epoch học nguồn trước CORAL.")
     batch = b.selectbox("Batch size", [8, 16, 32, 64], index=2, key="config_batch",
                         help="Giảm nếu GPU thiếu bộ nhớ.")
-    steps = c.number_input("Lô tối đa mỗi epoch", 1, 128, TRAIN_CONFIG["steps_per_epoch"], key="config_steps",
+    steps = c.number_input("Lô tối đa mỗi epoch", 1, 4096, TRAIN_CONFIG["steps_per_epoch"], key="config_steps",
                            help="Giới hạn số lần cập nhật trong mỗi epoch. Tăng giá trị này sẽ chạy lâu hơn.")
     with st.expander("Thiết lập nâng cao"):
         a, b, c = st.columns(3)
         device = a.selectbox("Thiết bị", ["auto", "cuda", "cpu"], key="config_device",
                              format_func=lambda x: {"auto": "Tự chọn GPU / CPU", "cuda": "GPU NVIDIA", "cpu": "CPU"}[x])
-        lr = b.number_input("Learning rate", .000001, .001, TRAIN_CONFIG["lr"], step=.000001,
+        lr = b.number_input("Learning rate", .000001, .01, TRAIN_CONFIG["lr"], step=.000001,
                              format="%.6f", key="config_lr")
         coral = c.number_input("Trọng số CORAL tối đa", .001, 1., TRAIN_CONFIG["coral_weight"], step=.005,
                                 format="%.3f", key="config_coral")
@@ -194,10 +189,18 @@ def show_training_config(record, detection):
                                      TRAIN_CONFIG["source_per_patient"], step=16, key="config_source_cap")
         val_cap = b.number_input("Nhịp kiểm định / bệnh nhân nguồn", 16, 512,
                                   TRAIN_CONFIG["validation_per_patient"], step=16, key="config_val_cap")
+        a, b = st.columns(2)
+        warmup = a.number_input("Epoch học nguồn trước CORAL", 0, 999,
+                                TRAIN_CONFIG["coral_warmup_epochs"], key="config_warmup")
+        ramp = b.number_input("Epoch tăng dần CORAL", 0, 1000,
+                              TRAIN_CONFIG["coral_ramp_epochs"], key="config_ramp")
+        st.caption("BatchNorm học trên nguồn trong warm-up và khóa thống kê khi bật CORAL. Cache deploy có tối đa 64 nhịp mỗi bệnh nhân nguồn.")
+    st.caption("Cấu hình khởi điểm để train từ đầu; cần tự kiểm tra thời gian và chất lượng. Thời lượng 30 giây / 1 phút là độ dài ECG đích.")
     st.caption(f"Tối đa {epochs * steps} lô cập nhật · Batch {batch} · Ưu tiên GPU khi chọn Tự động. Thời gian thực tế phụ thuộc máy và dữ liệu.")
     config = {**TRAIN_CONFIG, "epochs": int(epochs), "batch_size": int(batch), "steps_per_epoch": int(steps),
               "device": device, "lr": float(lr), "coral_weight": float(coral),
               "source_per_patient": int(source_cap), "validation_per_patient": int(val_cap),
+              "coral_warmup_epochs": int(warmup), "coral_ramp_epochs": int(ramp),
               "target_files": st.session_state.get("patient_files", [])}
     if st.button("Bắt đầu train", type="primary", width="stretch", key="confirm_training"):
         try:
@@ -205,10 +208,9 @@ def show_training_config(record, detection):
             if current and read_status(current)["state"] not in TERMINAL:
                 st.warning("Lượt train hiện tại vẫn đang chạy.")
                 return
-            path = Path(os.environ.get("ECG_P2_ARCHIVE", str(Path.home() / "Downloads" / "results.zip")))
+            path = Path(os.environ.get("ECG_SOURCE_ARCHIVE", os.environ.get("ECG_P2_ARCHIVE", str(Path.home() / "Downloads" / "results.zip"))))
             catalog = catalog_cached(str(path), path.stat().st_mtime_ns)
-            choice = checkpoint_for_patient(catalog, record.name)
-            run_id = start_job(record, detection, catalog, choice, config)
+            run_id = start_job(record, detection, catalog, config)
             st.session_state.training_run = run_id
             st.query_params["run"] = run_id
             st.rerun(scope="app")
@@ -261,7 +263,7 @@ def show_details(run_id=None):
     with beats:
         if report:
             frame = pd.DataFrame(report["predictions"])
-            st.dataframe(frame, hide_index=True, width="stretch", column_config={"beat": "Nhịp", "sample": "Mẫu", "time_s": "Thời gian (s)", "prediction": "Sau thích nghi", "before": "Trước thích nghi", "probability": "Xác suất"})
+            st.dataframe(frame, hide_index=True, width="stretch", column_config={"beat": "Nhịp", "sample": "Mẫu", "time_s": "Thời gian (s)", "prediction": "Nhóm nhịp", "probability": "Xác suất"})
             st.download_button("Tải dự đoán CSV", frame.to_csv(index=False).encode("utf-8-sig"), file_name=f"{report['target_record']}_predictions.csv", mime="text/csv")
         elif detection:
             st.dataframe(detection["table"], hide_index=True, width="stretch")
@@ -269,14 +271,14 @@ def show_details(run_id=None):
             st.info("Chưa có dữ liệu nhịp.")
     with training:
         if report:
-            st.write(f"Macro F1 trên kiểm định nguồn: {report['baseline_source_f1']:.2f}% trước thích nghi; {report['best_source_f1']:.2f}% tại checkpoint được chọn.")
+            st.write(f"Macro F1 trên kiểm định nguồn tại mô hình được chọn: {report['best_source_f1']:.2f}%.")
+            st.caption("Khởi tạo ngẫu nhiên, huấn luyện nguồn có nhãn + CORAL đích không nhãn." if report.get("initialization") == "random" else "Kết quả giao thức cũ; cần tạo lượt mới để train từ đầu.")
             st.caption("Đây là điểm trên tập con bệnh nhân nguồn, không phải điểm đánh giá bệnh nhân vừa tải lên.")
             st.dataframe(pd.DataFrame(report["history"]), hide_index=True, width="stretch")
             st.json(report["config"])
             st.download_button("Tải báo cáo JSON", json.dumps(report, ensure_ascii=False, indent=2), file_name=f"{report['target_record']}_adaptation.json", mime="application/json")
-            model = directory / "best.pt"
-            st.download_button("Tải checkpoint", artifact_bytes(str(model), model.stat().st_mtime_ns), file_name=f"{report['target_record']}_coral_best.pt", mime="application/octet-stream")
+
         else:
-            st.caption("Nạp ECG và bấm Train và dự đoán. Dữ liệu đích không dùng nhãn; checkpoint được chọn trên kiểm định nguồn.")
+            st.caption("Nạp ECG và bấm Train và dự đoán. Dữ liệu đích không dùng nhãn; mô hình tốt nhất được giữ trong RAM theo kiểm định nguồn.")
             if directory and (directory / "worker.log").exists():
                 st.code((directory / "worker.log").read_text(encoding="utf-8", errors="replace")[-6000:])
