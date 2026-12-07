@@ -1,11 +1,28 @@
 """ECG timeline with disjoint, class-colored display regions around R peaks."""
 from __future__ import annotations
 
+from collections import Counter
 import numpy as np
 import plotly.graph_objects as go
 
 CLASS_COLORS = {"N": "#059669", "S": "#2563EB", "V": "#DC2626", "F": "#9333EA", "Q": "#D97706"}
 CLASS_NAMES = {"N": "Nhóm N", "S": "Nhóm S", "V": "Nhóm V", "F": "Nhóm F", "Q": "Nhóm Q"}
+CLASS_DESCRIPTIONS = {
+    "N": "Nhịp bình thường và một số dạng rối loạn dẫn truyền.",
+    "S": "Nhóm nhịp trên thất.",
+    "V": "Nhóm nhịp thất.",
+    "F": "Nhịp dung hợp giữa nhịp thất và nhịp bình thường.",
+    "Q": "Nhịp tạo nhịp hoặc không phân loại được, theo ánh xạ của đề tài.",
+}
+
+
+def class_distribution(predictions):
+    """Count displayed labels; percentages describe the record, not accuracy."""
+    counts = Counter(row["prediction"] for row in predictions)
+    total = len(predictions)
+    return [{"label": label, "count": counts[label],
+             "percentage": counts[label] / total * 100 if total else 0.0}
+            for label in CLASS_COLORS]
 
 
 def beat_regions(predictions: list[dict], fs: float, sample_count: int,
@@ -75,7 +92,7 @@ def prediction_figure(signal, fs: float, regions: list[dict], start_s: float, sp
     else:
         indices = np.arange(start, end, max(1, (end - start) // 16000))
     fig = go.Figure(go.Scattergl(x=indices / fs, y=signal[indices], mode="lines",
-                                name="ECG II / chưa phân loại", line=dict(color="#8C9BAD", width=1.2),
+                                name="ECG II / chưa phân loại", line=dict(color="#78899F", width=1.4),
                                 hovertemplate="%{x:.3f} s · %{y:.3f} " + unit + "<extra>ECG II</extra>"))
     visible = regions if full_context else [r for r in regions if r["right_s"] > start_s and r["left_s"] < end_s]
     shapes = []
@@ -99,18 +116,27 @@ def prediction_figure(signal, fs: float, regions: list[dict], start_s: float, sp
                                  y=[float(signal[r["sample"]]) for r in markers],
                                  mode="markers+text" if show_labels else "markers",
                                  text=[label] * len(markers), textposition="top center",
-                                 textfont=dict(color=color, size=13), name=label,
-                                 marker=dict(color=color, size=8, line=dict(color="white", width=1)),
+                                 textfont=dict(color=color, size=14, family="Segoe UI Semibold, Arial, sans-serif"), name=label,
+                                 marker=dict(color=color, size=9, line=dict(color="white", width=1.5)),
                                  customdata=[[r["beat"], r["prediction"], r.get("probability", 0)] for r in markers],
-                                 hovertemplate="Nhịp %{customdata[0]} · Nhóm %{customdata[1]}<br>Thời điểm: %{x:.3f} s<br>Xác suất softmax: %{customdata[2]:.1%}<extra></extra>"))
-    fig.update_layout(shapes=shapes, height=390, margin=dict(l=12,r=12,t=32,b=28),
+                                 hovertemplate="Nhịp %{customdata[0]} · Nhóm %{customdata[1]}<br>Thời điểm: %{x:.3f} s<br>"
+                                               + "Xác suất softmax"
+                                               + ": %{customdata[2]:.1%}<extra></extra>"))
+    low, high = float(signal[start:end].min()), float(signal[start:end].max())
+    amplitude = max(high - low, .1)
+    fig.update_layout(shapes=shapes, height=340, margin=dict(l=58,r=14,t=28,b=42),
                       paper_bgcolor="white", plot_bgcolor="white", hovermode="closest",
                       dragmode="pan",
                       showlegend=False,
                       legend=dict(orientation="h", y=1.18, x=0, title_text="Nhóm nhịp"),
-                      font=dict(family="Segoe UI, Arial, sans-serif", color="#52647D"),
-                      xaxis=dict(title="Thời gian (s)", range=[start_s,end_s], gridcolor="#EDF1F7", zeroline=False,
+                      font=dict(family="Segoe UI, Arial, sans-serif", color="#52647D", size=13),
+                      hoverlabel=dict(bgcolor="white", font_size=13, bordercolor="#D5DFEB"),
+                      xaxis=dict(title=dict(text="Thời gian (s)", font_size=13, standoff=10),
+                                 range=[start_s,end_s], gridcolor="#E7EDF5", zeroline=False,
+                                 tickfont_size=12, tickformat=".1f", dtick=1 if span_s <= 10 else 2 if span_s <= 20 else 5,
                                  minallowed=0, maxallowed=len(signal) / fs),
-                      yaxis=dict(title=f"ECG II ({unit})", gridcolor="#EDF1F7", zeroline=False, fixedrange=True),
+                      yaxis=dict(title=dict(text=f"ECG II ({unit})", font_size=13, standoff=10),
+                                 tickfont_size=12, tickformat=".1f", gridcolor="#E7EDF5", zeroline=False,
+                                 range=[low - amplitude * .08, high + amplitude * .22], fixedrange=True),
                       uirevision=f"{start_s}:{span_s}")
     return fig

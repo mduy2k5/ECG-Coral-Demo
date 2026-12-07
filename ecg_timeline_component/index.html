@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#52647d;font-family:"Segoe UI",Arial,sans-serif}
+#chart{width:100%;height:340px}
+.timeline{display:grid;grid-template-columns:minmax(105px,1fr) 4.4fr;align-items:center;gap:12px;padding:2px 4px 8px}
+.timeline-label{font-size:12px;line-height:1.4}
+.slider-wrap{min-width:0}
+#position{display:block;color:#2454ad;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums;margin-bottom:1px}
+#position-slider{display:block;width:100%;height:18px;margin:0;cursor:pointer;background:transparent;appearance:none;-webkit-appearance:none;touch-action:pan-y}
+#position-slider::-webkit-slider-runnable-track{height:5px;border-radius:4px;background:linear-gradient(to right,#2454ad var(--progress,0%),#e2e8f5 var(--progress,0%))}
+#position-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:#2454ad;border:0;width:12px;height:12px;border-radius:50%;margin-top:-3.5px;box-shadow:0 0 0 1px #fff}
+#position-slider::-moz-range-track{height:5px;border-radius:4px;background:#e2e8f5}
+#position-slider::-moz-range-progress{height:5px;border-radius:4px;background:#2454ad}
+#position-slider::-moz-range-thumb{background:#2454ad;border:1px solid white;width:12px;height:12px;border-radius:50%}
+#position-slider:focus-visible{outline:2px solid #2454ad;outline-offset:4px;border-radius:6px}
+#position-slider:disabled{cursor:default}
+#full-record{font-size:11px;line-height:18px;color:#60718a;padding:4px 0 8px}
+[hidden]{display:none!important}
+@media(max-width:500px){.timeline{grid-template-columns:100px 1fr;gap:8px}}
+</style>
+<script src="./plotly.min.js"></script>
+</head>
+<body>
+<div id="chart" role="img" aria-label="Tín hiệu ECG; kéo ngang để di chuyển theo thời gian"></div>
+<div class="timeline" id="timeline">
+  <label class="timeline-label" for="position-slider">Di chuyển trên ECG</label>
+  <div class="slider-wrap">
+    <output id="position" for="position-slider">0.0 s</output>
+    <input id="position-slider" type="range" min="0" max="50" step="0.1" value="0"
+           aria-label="Vị trí trên ECG" aria-valuetext="0.0 giây">
+  </div>
+</div>
+<div id="full-record" hidden>Đang hiển thị toàn bộ đoạn ECG</div>
+<script src="./timeline.js"></script>
+</body>
+</html>

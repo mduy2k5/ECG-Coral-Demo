@@ -7,10 +7,10 @@ N/S/V/F/Q cho một bệnh nhân mỗi lượt.
 
 1. Chọn một file `.hea` và các `.dat` cùng bệnh nhân.
 2. Chọn 30 giây hoặc 1 phút ECG, mặc định 1 phút. Bấm **Nạp dữ liệu** để tự phát hiện R.
-3. Bấm **Train và dự đoán** ở dưới biểu đồ, bên phải. Hộp nổi cho chỉnh cấu hình
-   trước khi bấm **Bắt đầu train**.
+3. Bấm **Huấn luyện & dự đoán** ở dưới biểu đồ, bên phải. Hộp nổi cho chỉnh cấu hình
+   trước khi bấm **Bắt đầu**.
 4. Kéo ngang trên ECG hoặc dùng thanh trượt để xem các nhịp có màu theo dự đoán.
-   **Xem chi tiết** mở số liệu, bảng nhịp và các file tải xuống.
+   **Chi tiết** mở số liệu, bảng nhịp và các file tải xuống.
 
 Mỗi lượt khởi tạo mô hình mới, học nguồn có nhãn rồi căn chỉnh CORAL với ECG
 đích không nhãn. Không dùng checkpoint LOPO làm trọng số đầu vào.
@@ -77,3 +77,16 @@ python deploy/pin_frontend.py FULL_PUBLIC_COMMIT_SHA
 Commit/push lock mới và reboot app Streamlit để triển khai. UI không tự động
 chạy mọi thay đổi trên `main`; có thể pin lại commit cũ để quay về phiên bản cũ.
 Nếu UI cần thêm dependency Python, cập nhật requirements của host trong Backend.
+
+
+## Giao diện hiện hành
+
+Giao diện được tích hợp từ Web UI commit `d78c5aa`: header và ba bước xử lý,
+khối bản ghi, hộp cấu hình, phân bố nhãn và timeline đồng bộ kéo/slider.
+Bản chính thức đọc nội dung WFDB và phát hiện R thật; không có dữ liệu mẫu,
+bộ chọn trạng thái giả, hoặc thao tác bỏ qua train. Nút **Bắt đầu** tạo worker
+CORAL; chỉ kết quả hoàn tất mới hiện phân bố và nhãn dự đoán.
+
+`ecg_timeline.py` và `ecg_timeline_component/` là thành phần trình bày biểu đồ.
+Các file HTML/JS/Plotly đi kèm cần được giữ cùng nhau khi triển khai. Backend
+xác minh checksum cả các file này khi tải UI từ commit được ghim.

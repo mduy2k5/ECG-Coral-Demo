@@ -13,7 +13,7 @@ if (-not (Test-Path -LiteralPath $demoPython)) {
 }
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    & $demoPython -m streamlit run (Join-Path $PSScriptRoot 'app.py') --server.port $Port --server.address 127.0.0.1
+    & $demoPython -m streamlit run (Join-Path $PSScriptRoot 'app.py') --global.developmentMode false --server.port $Port --server.address 127.0.0.1
 } finally {
     Pop-Location
 }
